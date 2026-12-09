@@ -1,5 +1,4 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
-import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/controls/OrbitControls.js';
 
 const host = document.querySelector('[data-model]');
 const canvas = document.querySelector('#model-canvas');
@@ -155,18 +154,36 @@ if (host && canvas) {
       add(new THREE.TorusGeometry(1.05, .045, 12, 72), yellow, 0, .1, 0).rotation.x = Math.PI / 2;
     }
 
-    const controls = new OrbitControls(camera, canvas);
-    controls.enableDamping = true;
-    controls.dampingFactor = .075;
-    controls.enablePan = false;
-    controls.minDistance = 3.2;
-    controls.maxDistance = 8;
-    controls.minPolarAngle = .35;
-    controls.maxPolarAngle = Math.PI * .48;
-    controls.autoRotate = true;
-    controls.autoRotateSpeed = .8;
-    controls.target.set(0, -.05, 0);
-    controls.update();
+    let yaw = .72, pitch = .42, distance = 5.7, dragging = false, pointerX = 0, pointerY = 0;
+    const target = new THREE.Vector3(0, -.05, 0);
+    const placeCamera = () => {
+      camera.position.set(
+        target.x + distance * Math.sin(yaw) * Math.cos(pitch),
+        target.y + distance * Math.sin(pitch),
+        target.z + distance * Math.cos(yaw) * Math.cos(pitch)
+      );
+      camera.lookAt(target);
+    };
+    canvas.addEventListener('pointerdown', event => {
+      dragging = true; pointerX = event.clientX; pointerY = event.clientY;
+      canvas.setPointerCapture(event.pointerId);
+    });
+    canvas.addEventListener('pointermove', event => {
+      if (!dragging) return;
+      yaw -= (event.clientX - pointerX) * .008;
+      pitch = THREE.MathUtils.clamp(pitch + (event.clientY - pointerY) * .006, .08, 1.15);
+      pointerX = event.clientX; pointerY = event.clientY; placeCamera();
+    });
+    const stopDrag = () => { dragging = false; };
+    canvas.addEventListener('pointerup', stopDrag);
+    canvas.addEventListener('pointercancel', stopDrag);
+    canvas.addEventListener('wheel', event => {
+      event.preventDefault();
+      distance = THREE.MathUtils.clamp(distance + event.deltaY * .004, 3.3, 8);
+      placeCamera();
+    }, { passive: false });
+    canvas.addEventListener('contextmenu', event => event.preventDefault());
+    placeCamera();
 
     const resize = () => {
       const width = Math.max(220, host.clientWidth || 320);
@@ -182,7 +199,7 @@ if (host && canvas) {
     let frame = 0;
     const animate = () => {
       frame = requestAnimationFrame(animate);
-      controls.update();
+      if (!dragging) { yaw += .0018; placeCamera(); }
       if (root.userData.spinPart) root.userData.spinPart.rotation.y += .012;
       renderer.render(scene, camera);
     };
@@ -190,7 +207,6 @@ if (host && canvas) {
     window.addEventListener('pagehide', () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
-      controls.dispose();
       renderer.dispose();
     }, { once: true });
   } catch (error) {
