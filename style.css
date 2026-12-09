@@ -191,3 +191,37 @@ input[type=range]{accent-color:#ffe600}
  .search-panel h2{font-size:25px}
  .search-suggestions{flex-wrap:wrap}
 }
+
+/* Expanded hands-on experiment library + consistent inline icon language */
+.lab-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 22px;color:#ddd}
+.lab-count{background:#242428;border:3px solid #080808;border-radius:18px;padding:9px 16px;font-size:13px;font-weight:700;box-shadow:3px 4px 0 #080808}
+.lab-count b{color:#ffe600;font-size:20px;margin-inline-end:5px}
+.lab-hint{display:flex;align-items:center;gap:8px;color:#c9c9ce;font-size:12px}
+.lab-hint svg,.safety-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.experiment-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.experiment-card{display:flex;flex-direction:column;min-width:0}
+.exp-copy{display:flex;flex:1;flex-direction:column}
+.exp-copy p{flex:1}
+.exp-icon{position:absolute;right:22px;top:68px;width:62px;height:62px;display:grid;place-items:center;background:#ffe600;color:#171717;border:4px solid #080808;border-radius:20px;box-shadow:4px 5px 0 #080808;transform:rotate(-7deg)}
+.exp-icon svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.extra-art{position:relative;min-height:185px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#2862e8}
+.extra-art-1{background:#ed1554}.extra-art-2{background:#00aebd}.extra-art-3{background:#6046bd}.extra-art-4{background:#d99c13}.extra-art-5{background:#2760ca}
+.exp-art-mark{font-size:78px;font-weight:900;color:#fff;opacity:.85;text-shadow:4px 5px #080808;transform:rotate(-9deg)}
+.extra-art:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 23px,#fff2 24px,transparent 25px);pointer-events:none}
+.extra-art .exp-no,.extra-art .art-caption,.extra-art .exp-icon{z-index:1}
+.extra-art .exp-no{position:absolute;top:15px;left:17px}
+.extra-art .art-caption{position:absolute;bottom:14px;left:17px}
+.exp-meta span{display:inline-flex;align-items:center;gap:5px}
+.exp-meta span:first-child:before{content:"";width:7px;height:7px;border-radius:50%;background:#171717;display:inline-block}
+.experiment-extra{animation:cardIn .45s both}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.modal-dialog{max-height:min(86vh,850px);overflow:auto}
+.modal-dialog h4{margin:22px 0 8px;color:#ffe600;font-size:16px}
+.modal-dialog ul,.modal-dialog ol{padding-inline-start:22px;line-height:2;color:#e3e3e7}
+.modal-dialog li{padding-inline-start:4px;margin:3px 0}
+.modal-dialog p{line-height:2;color:#ddd}
+.modal-dialog p b{color:#ffe600}
+.modal-dialog .experiment-note{margin-top:18px;padding:13px 16px;background:#242428;border:2px solid #080808;border-radius:16px}
+.safety-icon{display:grid;place-items:center;flex:none}
+@media(max-width:850px){.experiment-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.experiment-grid{grid-template-columns:1fr}.lab-toolbar{align-items:flex-start;flex-direction:column}.lab-hint{font-size:11px}.exp-icon{width:55px;height:55px}.extra-art{min-height:175px}}
