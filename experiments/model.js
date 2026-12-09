@@ -93,9 +93,9 @@ if (host && canvas) {
     } else if (type === 'can') {
       const canBody = add(new THREE.CylinderGeometry(.48, .48, 1.28, 48), silver, 0, -.12, 0);
       canBody.rotation.z = Math.PI / 2;
-      const canCap = add(new THREE.CylinderGeometry(.46, .46, .035, 48), dark, 0, .54, 0);
+      const canCap = add(new THREE.CylinderGeometry(.46, .46, .035, 48), dark, .64, -.12, 0);
       canCap.rotation.z = Math.PI / 2;
-      const canRim = add(new THREE.TorusGeometry(.45, .035, 10, 48), yellow, 0, .58, 0);
+      const canRim = add(new THREE.TorusGeometry(.45, .035, 10, 48), yellow, .66, -.12, 0);
       canRim.rotation.y = Math.PI / 2;
     } else if (type === 'compass') {
       add(new THREE.CylinderGeometry(.92, .92, .18, 64), dark, 0, -.15, 0);
