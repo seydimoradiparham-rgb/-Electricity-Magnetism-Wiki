@@ -11,7 +11,7 @@ if (host && canvas) {
     camera.position.set(4.4, 3.1, 5.2);
 
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.matchMedia('(max-width: 650px)').matches ? 1.2 : 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
@@ -239,20 +239,23 @@ if (host && canvas) {
     canvas.addEventListener('pointerdown', event => {
       dragging = true; pointerX = event.clientX; pointerY = event.clientY;
       canvas.setPointerCapture(event.pointerId);
+      canvas.classList.add('is-dragging');
     });
     canvas.addEventListener('pointermove', event => {
       if (!dragging) return;
       yaw -= (event.clientX - pointerX) * .008;
       pitch = THREE.MathUtils.clamp(pitch + (event.clientY - pointerY) * .006, .08, 1.15);
       pointerX = event.clientX; pointerY = event.clientY; placeCamera();
+      if (reducedMotion) renderer.render(scene, camera);
     });
-    const stopDrag = () => { dragging = false; };
+    const stopDrag = () => { dragging = false; canvas.classList.remove('is-dragging'); };
     canvas.addEventListener('pointerup', stopDrag);
     canvas.addEventListener('pointercancel', stopDrag);
     canvas.addEventListener('wheel', event => {
       event.preventDefault();
       distance = THREE.MathUtils.clamp(distance + event.deltaY * .004, 3.3, 8);
       placeCamera();
+      if (reducedMotion) renderer.render(scene, camera);
     }, { passive: false });
     canvas.addEventListener('contextmenu', event => event.preventDefault());
     placeCamera();
@@ -264,32 +267,53 @@ if (host && canvas) {
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
     };
-    const observer = new ResizeObserver(resize);
-    observer.observe(host);
+    const observer = 'ResizeObserver' in window ? new ResizeObserver(resize) : null;
+    if (observer) observer.observe(host);
+    else window.addEventListener('resize', resize, { passive: true });
     resize();
 
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let frame = 0;
-    const animate = () => {
+    let pageVisible = !document.hidden;
+    const draw = () => renderer.render(scene, camera);
+    const animate = (time = 0) => {
+      if (!pageVisible || reducedMotion) return;
       frame = requestAnimationFrame(animate);
-      if (!dragging) { yaw += .0018; placeCamera(); }
-      if (root.userData.spinPart) root.userData.spinPart.rotation.y += .012;
-      if (root.userData.compassNeedle) root.userData.compassNeedle.rotation.y = Math.sin(performance.now() * .00035) * .12;
+      if (!dragging) { yaw += .00075; placeCamera(); }
+      if (root.userData.spinPart) root.userData.spinPart.rotation.y += .006;
+      if (root.userData.compassNeedle) root.userData.compassNeedle.rotation.y = Math.sin(time * .00022) * .12;
       if (root.userData.leaves) {
-        const spread = .22 + Math.sin(performance.now() * .0012) * .035;
+        const spread = .22 + Math.sin(time * .00075) * .035;
         root.userData.leaves[0].rotation.z = -spread;
         root.userData.leaves[1].rotation.z = spread;
       }
       if (root.userData.magnets) {
-        const shift = Math.sin(performance.now() * .0007) * .12;
+        const shift = Math.sin(time * .00042) * .12;
         root.userData.magnets[0].position.x = -1.05 - shift;
         root.userData.magnets[1].position.x = 1.05 + shift;
       }
-      renderer.render(scene, camera);
+      draw();
     };
-    animate();
+    const handleVisibility = () => {
+      pageVisible = !document.hidden;
+      if (!pageVisible) cancelAnimationFrame(frame);
+      else if (!reducedMotion) animate();
+      else draw();
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    if (reducedMotion) draw(); else animate();
     window.addEventListener('pagehide', () => {
       cancelAnimationFrame(frame);
-      observer.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibility);
+      if (observer) observer.disconnect();
+      else window.removeEventListener('resize', resize);
+      scene.traverse((object) => {
+        if (object.geometry) object.geometry.dispose();
+        if (object.material) {
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          materials.forEach((item) => item.dispose());
+        }
+      });
       renderer.dispose();
     }, { once: true });
   } catch (error) {
