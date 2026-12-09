@@ -1,2 +1,201 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
-const host=document.querySelector('[data-model]');const canvas=document.querySelector('#model-canvas');if(host&&canvas){try{const scene=new THREE.Scene();scene.background=new THREE.Color('#242428');const camera=new THREE.PerspectiveCamera(38,1,.1,100);camera.position.set(3.8,2.6,5.2);const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.setSize(host.clientWidth,230,false);scene.add(new THREE.HemisphereLight(0xffffff,0x343444,2));const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(4,5,3);scene.add(key);const group=new THREE.Group();scene.add(group);const mat=(color,metalness=.25,roughness=.35)=>new THREE.MeshStandardMaterial({color,metalness,roughness});const add=(geo,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;group.add(o);return o};const type=host.dataset.model;const blue=mat('#2768ed',.35),pink=mat('#ed1554',.25),gold=mat('#ffe600',.3),silver=mat('#aeb8c7',.8),dark=mat('#34343d',.4);if(type==='balloon'||type==='paper'||type==='water'||type==='tape'||type==='can'){add(new THREE.SphereGeometry(.85,48,32),pink,0,.35,0);if(type==='balloon')add(new THREE.ConeGeometry(.18,.35,24),pink,0,-.58,0);if(type==='paper'){for(let i=0;i<7;i++)add(new THREE.BoxGeometry(.17,.025,.13),gold,Math.sin(i)*1.25,-.5+Math.cos(i)*.2,Math.cos(i)*.7)}if(type==='can')add(new THREE.CylinderGeometry(.42,.42,1.15,48),silver,1.35,0,0);if(type==='water'){const tube=add(new THREE.CylinderGeometry(.035,.035,2.4,16),blue,1.35,0,0);tube.rotation.z=Math.PI/2}}else if(type==='compass'||type==='poles'||type==='field'||type==='magnet'||type==='coil'||type==='generator'||type==='motor'){add(new THREE.BoxGeometry(2.5,.48,.62),blue,0,0,0);add(new THREE.BoxGeometry(1.2,.52,.67),pink,-.66,.01,0);add(new THREE.BoxGeometry(1.2,.52,.67),blue,.66,.01,0);for(let i=0;i<5;i++){const tor=add(new THREE.TorusGeometry(1.35+i*.12,.012,8,80),gold,0,.1,0);tor.rotation.x=Math.PI/2}if(type==='compass')add(new THREE.ConeGeometry(.13,.85,16),gold,0,.6,0)}else{add(new THREE.CylinderGeometry(.72,.72,.18,48),dark);add(new THREE.CylinderGeometry(.48,.48,.2,48),gold,0,.19,0);add(new THREE.TorusGeometry(.95,.08,16,60),blue,0,.35,0)}const floor=new THREE.Mesh(new THREE.CircleGeometry(2.6,64),mat('#292930',0,.8));floor.rotation.x=-Math.PI/2;floor.position.y=-1.12;scene.add(floor);let down=false,px=0,py=0;canvas.addEventListener('pointerdown',e=>{down=true;px=e.clientX;py=e.clientY;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointerup',()=>down=false);canvas.addEventListener('pointermove',e=>{if(!down)return;group.rotation.y+=(e.clientX-px)*.012;group.rotation.x+=(e.clientY-py)*.008;px=e.clientX;py=e.clientY});function resize(){const w=host.clientWidth;renderer.setSize(w,230,false);camera.aspect=w/230;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(host);function animate(t){if(!down)group.rotation.y+=.003;group.position.y=Math.sin(t*.0008)*.035;renderer.render(scene,camera);requestAnimationFrame(animate)}animate(0)}catch(e){host.innerHTML='<div class="model-fallback">نمایش مدل سه‌بعدی در این مرورگر در دسترس نیست.</div>'}}
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/controls/OrbitControls.js';
+
+const host = document.querySelector('[data-model]');
+const canvas = document.querySelector('#model-canvas');
+
+if (host && canvas) {
+  let renderer;
+  try {
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#202127');
+    const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+    camera.position.set(4.4, 3.1, 5.2);
+
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.setClearColor('#202127', 1);
+
+    scene.add(new THREE.HemisphereLight(0xeaf2ff, 0x34313e, 2.1));
+    const key = new THREE.DirectionalLight(0xffffff, 3.0);
+    key.position.set(4, 6, 5);
+    scene.add(key);
+    const rim = new THREE.PointLight(0x2875ff, 22, 12);
+    rim.position.set(-4, 2, -3);
+    scene.add(rim);
+
+    const root = new THREE.Group();
+    scene.add(root);
+    const material = (color, metalness = .18, roughness = .38) =>
+      new THREE.MeshStandardMaterial({ color, metalness, roughness });
+    const blue = material('#2868ee', .32);
+    const pink = material('#ed1554', .2);
+    const yellow = material('#ffe600', .28);
+    const silver = material('#aeb8c7', .82, .25);
+    const dark = material('#343b49', .55, .35);
+    const white = material('#f2f4f8', .12, .3);
+
+    const add = (geometry, mat, x = 0, y = 0, z = 0, parent = root) => {
+      const mesh = new THREE.Mesh(geometry, mat);
+      mesh.position.set(x, y, z);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+      return mesh;
+    };
+    const rod = (a, b, radius, mat) => {
+      const start = new THREE.Vector3(...a), end = new THREE.Vector3(...b);
+      const direction = new THREE.Vector3().subVectors(end, start);
+      const mesh = add(new THREE.CylinderGeometry(radius, radius, direction.length(), 16), mat);
+      mesh.position.copy(start).add(end).multiplyScalar(.5);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+      return mesh;
+    };
+    const torus = (r, tube, mat, y = 0) => add(new THREE.TorusGeometry(r, tube, 16, 80), mat, 0, y, 0);
+    const type = host.dataset.model || 'magnet';
+
+    // A dark presentation plinth gives every model a consistent scale and grounding.
+    add(new THREE.CylinderGeometry(2.05, 2.12, .12, 64), dark, 0, -1.02, 0);
+    const plinthRing = add(new THREE.TorusGeometry(1.95, .018, 8, 96), yellow, 0, -.94, 0);
+    plinthRing.rotation.x = Math.PI / 2;
+
+    if (['balloon', 'paper', 'tape'].includes(type)) {
+      const balloon = add(new THREE.SphereGeometry(.72, 48, 36), pink, 0, .35, 0);
+      balloon.scale.set(.86, 1.12, .86);
+      add(new THREE.ConeGeometry(.13, .25, 24), pink, 0, -.52, 0);
+      rod([0, -.62, 0], [0, -.95, 0], .012, silver);
+      for (let i = 0; i < 9; i++) {
+        const a = i * Math.PI * 2 / 9;
+        const bit = add(new THREE.BoxGeometry(.2, .035, .14), yellow, Math.cos(a) * 1.12, -.48 + (i % 3) * .12, Math.sin(a) * .86);
+        bit.rotation.y = a;
+      }
+      if (type === 'tape') {
+        const strip = add(new THREE.BoxGeometry(.12, 1.1, .035), white, 1.1, .15, .1);
+        strip.rotation.z = -.45;
+      }
+    } else if (type === 'water') {
+      const points = [new THREE.Vector3(-.85, .72, 0), new THREE.Vector3(-.35, .72, 0), new THREE.Vector3(0, .45, 0), new THREE.Vector3(.2, .05, 0), new THREE.Vector3(.3, -.35, 0)];
+      const curve = new THREE.CatmullRomCurve3(points);
+      add(new THREE.TubeGeometry(curve, 48, .055, 12, false), blue);
+      add(new THREE.SphereGeometry(.14, 24, 16), blue, -.85, .72, 0);
+      add(new THREE.SphereGeometry(.12, 24, 16), blue, .3, -.35, 0);
+      add(new THREE.SphereGeometry(.58, 40, 28), pink, -1.2, -.25, 0).scale.set(.8, 1.05, .8);
+    } else if (type === 'can') {
+      add(new THREE.CylinderGeometry(.48, .48, 1.28, 48), silver, 0, -.12, 0);
+      add(new THREE.CylinderGeometry(.46, .46, .035, 48), dark, 0, .54, 0);
+      add(new THREE.TorusGeometry(.45, .035, 10, 48), yellow, 0, .58, 0);
+    } else if (type === 'compass') {
+      add(new THREE.CylinderGeometry(.92, .92, .18, 64), dark, 0, -.15, 0);
+      add(new THREE.CylinderGeometry(.78, .78, .035, 64), white, 0, -.04, 0);
+      const needle = new THREE.Group(); root.add(needle);
+      const north = add(new THREE.ConeGeometry(.12, .9, 4), pink, 0, .42, 0, needle);
+      north.rotation.z = 0;
+      const south = add(new THREE.ConeGeometry(.12, .9, 4), blue, 0, -.42, 0, needle);
+      south.rotation.z = Math.PI;
+      add(new THREE.SphereGeometry(.1, 24, 16), yellow, 0, 0, 0, needle);
+    } else if (['poles', 'field', 'magnet'].includes(type)) {
+      add(new THREE.BoxGeometry(2.3, .46, .58), dark);
+      add(new THREE.BoxGeometry(1.13, .48, .6), pink, -.58, .01, 0);
+      add(new THREE.BoxGeometry(1.13, .48, .6), blue, .58, .01, 0);
+      for (let i = 0; i < 5; i++) {
+        const arc = add(new THREE.TorusGeometry(1.18 + i * .13, .012, 8, 96), yellow, 0, .08, 0);
+        arc.rotation.x = Math.PI / 2;
+        arc.scale.z = .56;
+      }
+    } else if (type === 'coil') {
+      add(new THREE.CylinderGeometry(.22, .22, 1.8, 32), silver, 0, 0, 0).rotation.z = Math.PI / 2;
+      for (let i = 0; i < 11; i++) {
+        const ring = add(new THREE.TorusGeometry(.38, .045, 12, 48), pink, -.78 + i * .156, 0, 0);
+        ring.rotation.y = Math.PI / 2;
+      }
+      add(new THREE.BoxGeometry(.42, .62, .68), blue, -1.22, 0, 0);
+      add(new THREE.BoxGeometry(.42, .62, .68), pink, 1.22, 0, 0);
+    } else if (type === 'generator') {
+      add(new THREE.CylinderGeometry(.16, .16, 1.8, 32), silver, 0, 0, 0).rotation.z = Math.PI / 2;
+      const coil = new THREE.Group(); root.add(coil);
+      for (let i = 0; i < 7; i++) {
+        const loop = add(new THREE.TorusGeometry(.62, .035, 10, 64), yellow, 0, 0, 0, coil);
+        loop.rotation.y = Math.PI / 2;
+        loop.position.x = -.42 + i * .14;
+      }
+      add(new THREE.BoxGeometry(.5, .82, .48), pink, -1.22, 0, 0);
+      add(new THREE.BoxGeometry(.5, .82, .48), blue, 1.22, 0, 0);
+      root.userData.spinPart = coil;
+    } else if (type === 'motor') {
+      torus(.92, .12, silver, 0).rotation.x = Math.PI / 2;
+      add(new THREE.BoxGeometry(.32, 1.35, .32), pink, -.68, 0, 0);
+      add(new THREE.BoxGeometry(.32, 1.35, .32), blue, .68, 0, 0);
+      const rotor = new THREE.Group(); root.add(rotor);
+      add(new THREE.BoxGeometry(.2, 1.1, .25), yellow, 0, 0, 0, rotor);
+      add(new THREE.CylinderGeometry(.12, .12, 1.65, 24), silver, 0, 0, 0, rotor).rotation.z = Math.PI / 2;
+      root.userData.spinPart = rotor;
+    } else if (type === 'lemon') {
+      const fruit = add(new THREE.SphereGeometry(.7, 48, 32), yellow, 0, .05, 0);
+      fruit.scale.set(1.18, .72, .72);
+      add(new THREE.ConeGeometry(.13, .25, 20), yellow, -.78, .05, 0).rotation.z = Math.PI / 2;
+      add(new THREE.ConeGeometry(.13, .25, 20), yellow, .78, .05, 0).rotation.z = -Math.PI / 2;
+      rod([-.35, .72, 0], [-.35, -.48, 0], .055, silver);
+      rod([.35, .72, 0], [.35, -.48, 0], .055, pink);
+    } else if (type === 'circuit') {
+      add(new THREE.BoxGeometry(.48, .82, .45), blue, -1.05, -.12, 0);
+      add(new THREE.BoxGeometry(.12, .5, .12), silver, -.77, -.12, 0);
+      add(new THREE.SphereGeometry(.3, 32, 24), yellow, .95, .2, 0);
+      const wire = (pts, color) => {
+        const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
+        add(new THREE.TubeGeometry(curve, 36, .035, 10, false), color);
+      };
+      wire([[-.77,.12,0],[-.35,.72,0],[.45,.72,0],[.95,.5,0]], pink);
+      wire([[.95,-.1,0],[.5,-.62,0],[-.5,-.62,0],[-1.05,-.52,0]], yellow);
+      rod([-.1, .72, 0], [.18, .95, 0], .045, silver);
+    } else {
+      add(new THREE.SphereGeometry(.72, 40, 28), blue);
+      add(new THREE.TorusGeometry(1.05, .045, 12, 72), yellow, 0, .1, 0).rotation.x = Math.PI / 2;
+    }
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = .075;
+    controls.enablePan = false;
+    controls.minDistance = 3.2;
+    controls.maxDistance = 8;
+    controls.minPolarAngle = .35;
+    controls.maxPolarAngle = Math.PI * .48;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = .8;
+    controls.target.set(0, -.05, 0);
+    controls.update();
+
+    const resize = () => {
+      const width = Math.max(220, host.clientWidth || 320);
+      const height = Math.max(210, host.clientHeight || 250);
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+    };
+    const observer = new ResizeObserver(resize);
+    observer.observe(host);
+    resize();
+
+    let frame = 0;
+    const animate = () => {
+      frame = requestAnimationFrame(animate);
+      controls.update();
+      if (root.userData.spinPart) root.userData.spinPart.rotation.y += .012;
+      renderer.render(scene, camera);
+    };
+    animate();
+    window.addEventListener('pagehide', () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      controls.dispose();
+      renderer.dispose();
+    }, { once: true });
+  } catch (error) {
+    console.error('3D model failed:', error);
+    if (renderer) renderer.dispose();
+    host.innerHTML = '<div class="model-fallback" role="status">مدل سه‌بعدی در این مرورگر بارگذاری نشد. صفحه را دوباره بارگذاری کن یا از شبیه‌سازی پایین صفحه استفاده کن.</div>';
+  }
+}
