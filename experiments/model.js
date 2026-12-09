@@ -91,9 +91,12 @@ if (host && canvas) {
       add(new THREE.SphereGeometry(.12, 24, 16), blue, .3, -.35, 0);
       add(new THREE.SphereGeometry(.58, 40, 28), pink, -1.2, -.25, 0).scale.set(.8, 1.05, .8);
     } else if (type === 'can') {
-      add(new THREE.CylinderGeometry(.48, .48, 1.28, 48), silver, 0, -.12, 0);
-      add(new THREE.CylinderGeometry(.46, .46, .035, 48), dark, 0, .54, 0);
-      add(new THREE.TorusGeometry(.45, .035, 10, 48), yellow, 0, .58, 0);
+      const canBody = add(new THREE.CylinderGeometry(.48, .48, 1.28, 48), silver, 0, -.12, 0);
+      canBody.rotation.z = Math.PI / 2;
+      const canCap = add(new THREE.CylinderGeometry(.46, .46, .035, 48), dark, 0, .54, 0);
+      canCap.rotation.z = Math.PI / 2;
+      const canRim = add(new THREE.TorusGeometry(.45, .035, 10, 48), yellow, 0, .58, 0);
+      canRim.rotation.y = Math.PI / 2;
     } else if (type === 'compass') {
       add(new THREE.CylinderGeometry(.92, .92, .18, 64), dark, 0, -.15, 0);
       add(new THREE.CylinderGeometry(.78, .78, .035, 64), white, 0, -.04, 0);
@@ -112,7 +115,8 @@ if (host && canvas) {
       add(new THREE.BoxGeometry(1.05, .34, .42), blue, .56, .12, 0, magnetA);
       add(new THREE.BoxGeometry(1.05, .34, .42), blue, -.56, .12, 0, magnetB);
       add(new THREE.BoxGeometry(1.05, .34, .42), pink, .56, .12, 0, magnetB);
-      magnetA.position.x = -.72; magnetB.position.x = .72;
+      magnetA.scale.setScalar(.85); magnetB.scale.setScalar(.85);
+      magnetA.position.x = -1.05; magnetB.position.x = 1.05;
       magnetA.rotation.z = -.08; magnetB.rotation.z = .08;
       root.userData.magnets = [magnetA, magnetB];
     } else if (type === 'field') {
@@ -278,8 +282,8 @@ if (host && canvas) {
       }
       if (root.userData.magnets) {
         const shift = Math.sin(performance.now() * .0007) * .12;
-        root.userData.magnets[0].position.x = -.72 - shift;
-        root.userData.magnets[1].position.x = .72 + shift;
+        root.userData.magnets[0].position.x = -1.05 - shift;
+        root.userData.magnets[1].position.x = 1.05 + shift;
       }
       renderer.render(scene, camera);
     };
