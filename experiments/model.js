@@ -1,8 +1,7 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
-
 const host = document.querySelector('[data-model]');
 const canvas = document.querySelector('#model-canvas');
 
+import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js').then((THREE) => {
 if (host && canvas) {
   let renderer;
   try {
@@ -299,3 +298,7 @@ if (host && canvas) {
     host.innerHTML = '<div class="model-fallback" role="status">مدل سه‌بعدی در این مرورگر بارگذاری نشد. صفحه را دوباره بارگذاری کن یا از شبیه‌سازی پایین صفحه استفاده کن.</div>';
   }
 }
+}).catch((error) => {
+  console.error('Three.js could not be loaded:', error);
+  if (host) host.innerHTML = '<div class="model-fallback" role="status">مدل سه‌بعدی بارگذاری نشد؛ اتصال اینترنت را بررسی کن و صفحه را دوباره بارگذاری کن.</div>';
+});
