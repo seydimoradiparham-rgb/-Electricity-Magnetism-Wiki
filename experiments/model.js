@@ -300,11 +300,22 @@ if (host && canvas) {
       else if (!reducedMotion) animate();
       else draw();
     };
-    document.addEventListener('visibilitychange', handleVisibility);
-    if (reducedMotion) draw(); else animate();
-    window.addEventListener('pagehide', () => {
+    const handlePageShow = () => {
+      pageVisible = !document.hidden;
       cancelAnimationFrame(frame);
+      if (pageVisible && !reducedMotion) animate();
+      else draw();
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('pageshow', handlePageShow);
+    if (reducedMotion) draw(); else animate();
+    window.addEventListener('pagehide', (event) => {
+      cancelAnimationFrame(frame);
+      // Keep the renderer alive when the browser stores this page in its
+      // back-forward cache; it will resume on pageshow.
+      if (event.persisted) return;
       document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('pageshow', handlePageShow);
       if (observer) observer.disconnect();
       else window.removeEventListener('resize', resize);
       scene.traverse((object) => {
