@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4f7fb">
+<title>میدان | دانشنامه الکتریسیته و مغناطیس</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topline"><span>دانشنامه تعاملی علوم فیزیک</span><span>نسخه آزمایشی · ۱۴۰۵</span></div>
+<header class="header wrap">
+  <a class="brand" href="#"><span class="brand-mark"><i></i><i></i><i></i></span><span>میدان<small>دانشنامه نیروهای نامرئی</small></span></a>
+  <nav><a class="active" href="#home">خانه</a><a href="#topics">موضوعات</a><a href="#lab">آزمایشگاه</a><a href="#discover">کشف‌ها</a></nav>
+  <div class="header-actions"><button class="icon-btn" id="themeBtn" aria-label="تغییر پوسته">◐</button><a class="header-cta" href="#lab">ورود به آزمایشگاه <b>←</b></a></div>
+</header>
+
+<main>
+<section class="hero wrap" id="home">
+ <div class="hero-copy">
+  <div class="eyebrow"><span class="pulse"></span> علم را لمس کن، نه فقط حفظ</div>
+  <h1>جهان با نیروهایی<br>حرکت می‌کند که <em>نمی‌بینیم.</em></h1>
+  <p>از اولین جرقه‌های الکتریکی تا میدان‌های مغناطیسی؛ مفاهیم، آزمایش‌ها و کشف‌هایی که دنیای امروز را ساخته‌اند.</p>
+  <div class="hero-actions"><a class="btn primary" href="#topics">شروع کاوش <span>←</span></a><a class="btn secondary" href="#lab"><span class="play">▶</span> آزمایش تعاملی</a></div>
+  <div class="hero-stats"><div><strong>۰۲</strong><span>نیروی بنیادین</span></div><div><strong>۱۲+</strong><span>موضوع آموزشی</span></div><div><strong>۰۶</strong><span>آزمایش کاربردی</span></div></div>
+ </div>
+ <div class="hero-art">
+  <div class="art-label label-top"><span class="dot blue"></span> میدان الکتریکی</div>
+  <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div>
+  <div class="core"><span>+</span><small>q</small></div>
+  <div class="field-line l1"></div><div class="field-line l2"></div><div class="field-line l3"></div>
+  <div class="charge charge-red">−</div><div class="charge charge-blue">+</div>
+  <div class="art-label label-bottom"><span class="dot red"></span> بارهای الکتریکی</div>
+  <div class="art-note">E = F / q <small>شدت میدان الکتریکی</small></div>
+ </div>
+</section>
+
+<section class="search-band wrap">
+ <div><span class="search-kicker">دنبال چه چیزی می‌گردی؟</span><strong>دانش، فقط یک جست‌وجو فاصله دارد.</strong></div>
+ <label class="searchbox"><span>⌕</span><input id="searchInput" placeholder="مثلاً قانون اهم، القای مغناطیسی..." autocomplete="off"><kbd>جست‌وجو</kbd></label>
+ <div class="search-results" id="searchResults"></div>
+</section>
+
+<section class="section wrap" id="topics">
+ <div class="section-head"><div><span class="eyebrow">نقشه دانش</span><h2>از کجا شروع کنیم؟</h2><p>مفاهیم را مرحله‌به‌مرحله کشف کن.</p></div><a class="text-link" href="#allTopics">همه موضوعات <span>←</span></a></div>
+ <div class="topic-grid" id="allTopics">
+  <a class="topic-card blue-card" href="#electricity"><div class="topic-icon">ϟ</div><span class="card-index">۰۱ / الکتریسیته</span><h3>بار، جریان و ولتاژ</h3><p>از رفتار بارهای الکتریکی تا حرکت آن‌ها در یک مدار.</p><span class="card-arrow">←</span><div class="card-art electric-art"><i></i><i></i><i></i></div></a>
+  <a class="topic-card red-card" href="#magnetism"><div class="topic-icon">✳</div><span class="card-index">۰۲ / مغناطیس</span><h3>میدان و آهنربا</h3><p>نیروی نامرئی آهنرباها و راز قطب‌های مغناطیسی.</p><span class="card-arrow">←</span><div class="magnet-art"><b>N</b><b>S</b></div></a>
+  <a class="topic-card dark-card" href="#electromagnetism"><div class="topic-icon">⌁</div><span class="card-index">۰۳ / الکترومغناطیس</span><h3>پیوند دو جهان</h3><p>چطور جریان، میدان می‌سازد و میدان، جریان القا می‌کند؟</p><span class="card-arrow">←</span><div class="coil-art">))))</div></a>
+ </div>
+</section>
+
+<section class="feature-section" id="electricity"><div class="wrap feature-layout">
+ <div class="feature-visual circuit-visual"><div class="visual-tag">مدار ساده</div><div class="battery"><span>+</span><span>−</span></div><div class="wire wire-top"></div><div class="resistor">Ω</div><div class="wire wire-bottom"></div><div class="lamp">✦</div><div class="current-arrow">→ جریان</div></div>
+ <div class="feature-copy"><span class="eyebrow blue-text">بخش اول · الکتریسیته</span><h2>وقتی بارها<br><em class="blue-text">به حرکت درمی‌آیند.</em></h2><p>الکتریسیته مجموعه‌ای از پدیده‌های مرتبط با حضور و حرکت بارهای الکتریکی است. از جرقه‌ای کوچک تا شبکه‌ای که شهر را روشن می‌کند، همه‌چیز به رفتار بارها برمی‌گردد.</p><div class="mini-facts"><div><b>Q</b><span>بار الکتریکی</span></div><div><b>I</b><span>شدت جریان</span></div><div><b>V</b><span>اختلاف پتانسیل</span></div></div><a class="btn primary" href="#ohm">کاوش مفاهیم <span>←</span></a></div>
+ </div></section>
+
+<section class="section wrap" id="ohm">
+ <div class="section-head"><div><span class="eyebrow">ابزار یادگیری</span><h2>قانون اهم را تجربه کن</h2><p>مقادیر را تغییر بده و نتیجه را همان لحظه ببین.</p></div><span class="pill">شبیه‌ساز ۰۱</span></div>
+ <div class="simulator">
+  <div class="sim-info"><div class="sim-icon">Ω</div><h3>رابطه ولتاژ، جریان و مقاومت</h3><p>طبق قانون اهم، جریان با ولتاژ نسبت مستقیم و با مقاومت نسبت معکوس دارد.</p><div class="formula">V = I × R</div><div class="sim-tip">نکته: این مدل برای یک رسانای اهمی در شرایط ثابت است.</div></div>
+  <div class="sim-controls">
+   <div class="control-row"><label for="voltage">ولتاژ <b id="vLabel">۹ ولت</b></label><input id="voltage" type="range" min="1" max="24" value="9"></div>
+   <div class="control-row"><label for="resistance">مقاومت <b id="rLabel">۳ اهم</b></label><input id="resistance" type="range" min="1" max="12" value="3"></div>
+   <div class="result-panel"><span>شدت جریان محاسبه‌شده</span><strong id="currentValue">۳٫۰۰ <small>آمپر</small></strong><div class="meter"><i id="meterFill"></i></div><small id="simExplain">با این مقادیر، جریان ۳ آمپر است.</small></div>
+  </div>
+ </div>
+</section>
+
+<section class="feature-section magnet-section" id="magnetism"><div class="wrap feature-layout reverse">
+ <div class="feature-copy"><span class="eyebrow red-text">بخش دوم · مغناطیس</span><h2>نیرویی که<br><em class="red-text">از فاصله اثر می‌گذارد.</em></h2><p>میدان مغناطیسی ناحیه‌ای از فضاست که در آن آهنربا، جریان الکتریکی یا بار متحرک می‌تواند اثر مغناطیسی ایجاد کند. جهت میدان را با قطب‌نمای کوچک می‌توان بررسی کرد.</p><ul class="clean-list"><li>قطب‌های همنام یکدیگر را دفع می‌کنند.</li><li>قطب‌های ناهمنام یکدیگر را جذب می‌کنند.</li><li>خطوط میدان بیرون آهنربا از شمال به جنوب‌اند.</li></ul><a class="btn red-btn" href="#fieldLab">آزمایش میدان مغناطیسی <span>←</span></a></div>
+ <div class="feature-visual magnetic-visual"><div class="visual-tag">میدان آهنربای میله‌ای</div><div class="mag-field"><span class="arc a1"></span><span class="arc a2"></span><span class="arc a3"></span><span class="arc a4"></span></div><div class="bar-magnet"><b>N</b><b>S</b></div><div class="compass">➤<small>قطب‌نما</small></div></div>
+ </div></section>
+
+<section class="section wrap" id="lab">
+ <div class="section-head"><div><span class="eyebrow">کارگاه کشف</span><h2>آزمایشگاه کوچک تو</h2><p>علم وقتی ماندگار می‌شود که خودت آن را امتحان کنی.</p></div><a class="text-link" href="#experiments">دیدن آزمایش‌ها <span>←</span></a></div>
+ <div class="experiment-grid" id="experiments">
+  <article class="experiment-card"><div class="exp-image lemon"><span>01</span><div class="lemon-shape">◒</div><div class="copper">Cu</div><div class="zinc">Zn</div></div><div class="exp-body"><div class="tags"><span>الکتریسیته</span><span>مقدماتی</span></div><h3>باتری لیمویی</h3><p>آشنایی با پیل الکتروشیمیایی و تبدیل انرژی شیمیایی به الکتریکی.</p><button class="detail-btn" data-exp="lemon">راهنمای آزمایش <b>←</b></button></div></article>
+  <article class="experiment-card"><div class="exp-image coil"><span>02</span><div class="nail">╱╱╱</div><div class="coil-lines">)))</div><div class="spark">✳</div></div><div class="exp-body"><div class="tags red-tags"><span>مغناطیس</span><span>مقدماتی</span></div><h3>آهنربای الکتریکی</h3><p>بررسی اثر جریان الکتریکی بر ایجاد میدان مغناطیسی.</p><button class="detail-btn" data-exp="electromagnet">راهنمای آزمایش <b>←</b></button></div></article>
+  <article class="experiment-card"><div class="exp-image compass"><span>03</span><div class="compass-big">✥</div><div class="needle"></div></div><div class="exp-body"><div class="tags"><span>میدان</span><span>مشاهده‌ای</span></div><h3>ردیابی میدان با قطب‌نما</h3><p>جهت میدان مغناطیسی را در نقاط مختلف اطراف آهنربا پیدا کن.</p><button class="detail-btn" data-exp="compass">راهنمای آزمایش <b>←</b></button></div></article>
+ </div>
+ <div class="safety-note"><span>!</span><div><b>ایمنی همیشه اولویت دارد</b><p>آزمایش‌ها فقط با باتری‌های کم‌ولتاژ و نظارت بزرگسال انجام شوند. هرگز مدار را به برق شهری وصل نکن و باتری را اتصال کوتاه نکن.</p></div></div>
+</section>
+
+<section class="field-lab wrap" id="fieldLab"><div class="field-copy"><span class="eyebrow red-text">شبیه‌ساز ۰۲</span><h2>میدان را<br>از نزدیک ببین.</h2><p>با جابه‌جایی قطب‌نما در تصویر، جهت تقریبی میدان اطراف آهنربای میله‌ای را بررسی کن.</p><div class="field-control"><label for="compassX">موقعیت قطب‌نما</label><input id="compassX" type="range" min="0" max="100" value="25"><small id="compassHint">قطب‌نما در سمت چپ آهنربا قرار دارد.</small></div></div>
+ <div class="field-board"><div class="field-lines"><i></i><i></i><i></i><i></i><i></i></div><div class="bar-magnet big"><b>N</b><b>S</b></div><div class="moving-compass" id="movingCompass">➤</div><div class="board-caption">نمای شماتیک میدان · خارج از آهنربا: N → S</div></div></section>
+
+<section class="section wrap" id="electromagnetism"><div class="discovery-banner"><div><span class="eyebrow">بخش سوم · الکترومغناطیس</span><h2>دو پدیده، یک داستان مشترک.</h2><p>الکتریسیته و مغناطیس دو بخش به‌هم‌پیوسته از پدیده‌ای واحد به نام الکترومغناطیس‌اند؛ پایه بسیاری از فناوری‌های مدرن.</p><a href="#discover" class="btn light-btn">کشف ارتباط آن‌ها <span>←</span></a></div><div class="discovery-symbol"><span>ϟ</span><b>+</b><span>✳</span></div></div></section>
+
+<section class="section wrap" id="discover"><div class="section-head"><div><span class="eyebrow">رد پای دانش</span><h2>کشف‌هایی که جهان را تغییر دادند</h2><p>چند ایستگاه مهم در تاریخ الکتریسیته و مغناطیس.</p></div></div>
+ <div class="timeline"><div><b>۱۶۰۰</b><span class="time-dot"></span><h3>مطالعات ویلیام گیلبرت</h3><p>بررسی نظام‌مند مغناطیس و تمایز آن از الکتریسیته ساکن.</p></div><div><b>۱۸۲۰</b><span class="time-dot"></span><h3>کشف ارتباط جریان و مغناطیس</h3><p>هانس کریستین اورستد نشان داد جریان الکتریکی می‌تواند بر قطب‌نما اثر بگذارد.</p></div><div><b>۱۸۳۱</b><span class="time-dot"></span><h3>القای الکترومغناطیسی</h3><p>مایکل فارادی پدیده القای الکترومغناطیسی را کشف کرد.</p></div><div><b>۱۸۶۴</b><span class="time-dot"></span><h3>معادلات ماکسول</h3><p>جیمز کلرک ماکسول چارچوب ریاضی یکپارچه‌ای برای الکترومغناطیس ارائه کرد.</p></div></div>
+</section>
+</main>
+<footer><div class="wrap footer-inner"><a class="brand" href="#"><span class="brand-mark"><i></i><i></i><i></i></span><span>میدان<small>دانشنامه نیروهای نامرئی</small></span></a><p>کنجکاوی، نقطه شروع هر کشف است.</p><span>© ۱۴۰۵ · نسخه پیش‌نمایش</span></div></footer>
+
+<div class="modal" id="modal" aria-hidden="true"><div class="modal-backdrop" data-close></div><div class="modal-box"><button class="modal-close" data-close>×</button><span class="eyebrow">راهنمای آزمایش</span><h2 id="modalTitle"></h2><div id="modalContent"></div></div></div>
+<script src="script.js"></script>
+</body></html>
