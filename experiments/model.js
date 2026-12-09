@@ -61,7 +61,7 @@ if (host && canvas) {
     const plinthRing = add(new THREE.TorusGeometry(1.95, .018, 8, 96), yellow, 0, -.94, 0);
     plinthRing.rotation.x = Math.PI / 2;
 
-    if (['balloon', 'paper', 'tape'].includes(type)) {
+    if (type === 'balloon') {
       const balloon = add(new THREE.SphereGeometry(.72, 48, 36), pink, 0, .35, 0);
       balloon.scale.set(.86, 1.12, .86);
       add(new THREE.ConeGeometry(.13, .25, 24), pink, 0, -.52, 0);
@@ -95,15 +95,64 @@ if (host && canvas) {
       const south = add(new THREE.ConeGeometry(.12, .9, 4), blue, 0, -.42, 0, needle);
       south.rotation.z = Math.PI;
       add(new THREE.SphereGeometry(.1, 24, 16), yellow, 0, 0, 0, needle);
-    } else if (['poles', 'field', 'magnet'].includes(type)) {
-      add(new THREE.BoxGeometry(2.3, .46, .58), dark);
-      add(new THREE.BoxGeometry(1.13, .48, .6), pink, -.58, .01, 0);
-      add(new THREE.BoxGeometry(1.13, .48, .6), blue, .58, .01, 0);
-      for (let i = 0; i < 5; i++) {
-        const arc = add(new THREE.TorusGeometry(1.18 + i * .13, .012, 8, 96), yellow, 0, .08, 0);
+    } else if (type === 'poles') {
+      // Two separate bar magnets make attraction/repulsion easy to inspect.
+      const magnetA = new THREE.Group(); root.add(magnetA);
+      const magnetB = new THREE.Group(); root.add(magnetB);
+      add(new THREE.BoxGeometry(1.05, .34, .42), pink, -.56, .12, 0, magnetA);
+      add(new THREE.BoxGeometry(1.05, .34, .42), blue, .56, .12, 0, magnetA);
+      add(new THREE.BoxGeometry(1.05, .34, .42), blue, -.56, .12, 0, magnetB);
+      add(new THREE.BoxGeometry(1.05, .34, .42), pink, .56, .12, 0, magnetB);
+      magnetA.position.x = -.72; magnetB.position.x = .72;
+      magnetA.rotation.z = -.08; magnetB.rotation.z = .08;
+      root.userData.magnets = [magnetA, magnetB];
+    } else if (type === 'field') {
+      // Three-dimensional dipole field arcs around one bar magnet.
+      add(new THREE.BoxGeometry(1.8, .38, .48), dark, 0, -.12, 0);
+      add(new THREE.BoxGeometry(.88, .4, .5), pink, -.46, -.1, 0);
+      add(new THREE.BoxGeometry(.88, .4, .5), blue, .46, -.1, 0);
+      for (let i = 0; i < 7; i++) {
+        const radius = .72 + i * .16;
+        const arc = add(new THREE.TorusGeometry(radius, .012, 8, 100), i % 2 ? blue : yellow, 0, .06, 0);
         arc.rotation.x = Math.PI / 2;
-        arc.scale.z = .56;
+        arc.scale.set(1.15, .55, 1);
       }
+    } else if (type === 'magnet') {
+      // A miniature maze board with a visible magnetic puck.
+      add(new THREE.BoxGeometry(2.5, .12, 1.8), white, 0, -.42, 0);
+      const wallMat = material('#65748b', .18, .65);
+      const wall = (x,z,w,d) => add(new THREE.BoxGeometry(w,.18,d), wallMat,x,-.28,z);
+      wall(-.82,-.48,.12,.95); wall(-.22,.25,1.1,.12); wall(.48,-.38,.12,.95);
+      wall(.82,.48,.8,.12); wall(-.9,.55,.72,.12); wall(.12,.72,.12,.48);
+      add(new THREE.CylinderGeometry(.18,.18,.12,32), pink, -1.02, -.12, -.62);
+      add(new THREE.CylinderGeometry(.22,.22,.16,32), blue, .9, -.12, .62);
+    } else if (type === 'electroscope') {
+      // Glass jar, metal stem, cap and two separated gold leaves.
+      const glass = new THREE.MeshPhysicalMaterial({color:'#b8e7f2',transparent:true,opacity:.22,roughness:.08,metalness:0});
+      add(new THREE.CylinderGeometry(.62,.62,1.05,48,1,true), glass, 0, -.25, 0);
+      add(new THREE.TorusGeometry(.61,.035,12,48), silver, 0, .28, 0);
+      add(new THREE.SphereGeometry(.24,32,24), yellow, 0, .98, 0);
+      rod([0,.78,0],[0,-.55,0],.035,silver);
+      const leafA = add(new THREE.BoxGeometry(.045,.72,.018), yellow, -.12,-.42,0);
+      const leafB = add(new THREE.BoxGeometry(.045,.72,.018), yellow, .12,-.42,0);
+      leafA.rotation.z = -.22; leafB.rotation.z = .22;
+      root.userData.leaves = [leafA,leafB];
+    } else if (type === 'materials') {
+      // Distinct sample rack: steel, aluminium, copper, wood and polymer.
+      const samples = [
+        {x:-1.12,color:'#aab5c5',metal:.85,label:'steel'},
+        {x:-.56,color:'#d9e0e8',metal:.7,label:'aluminium'},
+        {x:0,color:'#c87942',metal:.75,label:'copper'},
+        {x:.56,color:'#a8784f',metal:0,label:'wood'},
+        {x:1.12,color:'#4b91d1',metal:0,label:'plastic'}
+      ];
+      for (const s of samples) {
+        const m = material(s.color,s.metal,.3);
+        add(new THREE.BoxGeometry(.28,.62,.3),m,s.x,-.12,0);
+        add(new THREE.BoxGeometry(.34,.06,.36),dark,s.x,-.46,0);
+      }
+      add(new THREE.BoxGeometry(1.1,.2,.3),pink,0,.68,0);
+      add(new THREE.BoxGeometry(.52,.22,.32),blue,-.29,.68,0);
     } else if (type === 'coil') {
       add(new THREE.CylinderGeometry(.22, .22, 1.8, 32), silver, 0, 0, 0).rotation.z = Math.PI / 2;
       for (let i = 0; i < 11; i++) {
@@ -138,6 +187,17 @@ if (host && canvas) {
       add(new THREE.ConeGeometry(.13, .25, 20), yellow, .78, .05, 0).rotation.z = -Math.PI / 2;
       rod([-.35, .72, 0], [-.35, -.48, 0], .055, silver);
       rod([.35, .72, 0], [.35, -.48, 0], .055, pink);
+    } else if (type === 'series') {
+      // Two lamp holders in a single series loop with a clear wire path.
+      const wire = (pts, color) => {
+        const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
+        add(new THREE.TubeGeometry(curve, 40, .035, 10, false), color);
+      };
+      add(new THREE.BoxGeometry(.42,.72,.42),blue,-.92,-.05,0);
+      add(new THREE.SphereGeometry(.22,28,20),yellow,-.15,.42,0);
+      add(new THREE.SphereGeometry(.22,28,20),yellow,.62,.42,0);
+      wire([[-.7,.3,0],[-.35,.72,0],[.4,.72,0],[.62,.55,0]],pink);
+      wire([[.62,.2,0],[.5,-.5,0],[-.8,-.5,0],[-.92,-.42,0]],silver);
     } else if (type === 'circuit') {
       add(new THREE.BoxGeometry(.48, .82, .45), blue, -1.05, -.12, 0);
       add(new THREE.BoxGeometry(.12, .5, .12), silver, -.77, -.12, 0);
@@ -201,6 +261,7 @@ if (host && canvas) {
       frame = requestAnimationFrame(animate);
       if (!dragging) { yaw += .0018; placeCamera(); }
       if (root.userData.spinPart) root.userData.spinPart.rotation.y += .012;
+      if (root.userData.magnets) { root.userData.magnets[0].position.x = -0.72 - Math.sin(performance.now() * .0007) * .12; root.userData.magnets[1].position.x = 0.72 + Math.sin(performance.now() * .0007) * .12; }
       renderer.render(scene, camera);
     };
     animate();
