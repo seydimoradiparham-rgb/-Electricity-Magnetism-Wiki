@@ -71,10 +71,18 @@ if (host && canvas) {
         const bit = add(new THREE.BoxGeometry(.2, .035, .14), yellow, Math.cos(a) * 1.12, -.48 + (i % 3) * .12, Math.sin(a) * .86);
         bit.rotation.y = a;
       }
-      if (type === 'tape') {
-        const strip = add(new THREE.BoxGeometry(.12, 1.1, .035), white, 1.1, .15, .1);
-        strip.rotation.z = -.45;
-      }
+    } else if (type === 'paper') {
+      // A folded paper strip with a visible curl, distinct from the balloon model.
+      const sheet = add(new THREE.BoxGeometry(1.45,.035,.92), white, 0,-.2,0);
+      sheet.rotation.x = -.12;
+      const curl = add(new THREE.TorusGeometry(.34,.035,10,48,Math.PI), yellow, .55,.08,0);
+      curl.rotation.z = Math.PI / 2;
+    } else if (type === 'tape') {
+      // Two adhesive strips and a dispenser, modeled as a separate experiment object.
+      add(new THREE.TorusGeometry(.55,.16,18,64), yellow, -.45,-.08,0);
+      add(new THREE.CylinderGeometry(.2,.2,.16,32), dark, -.45,-.08,0).rotation.x = Math.PI/2;
+      const strip = add(new THREE.BoxGeometry(1.05,.045,.22), white, .62,-.08,0);
+      strip.rotation.z = -.16;
     } else if (type === 'water') {
       const points = [new THREE.Vector3(-.85, .72, 0), new THREE.Vector3(-.35, .72, 0), new THREE.Vector3(0, .45, 0), new THREE.Vector3(.2, .05, 0), new THREE.Vector3(.3, -.35, 0)];
       const curve = new THREE.CatmullRomCurve3(points);
@@ -95,6 +103,7 @@ if (host && canvas) {
       const south = add(new THREE.ConeGeometry(.12, .9, 4), blue, 0, -.42, 0, needle);
       south.rotation.z = Math.PI;
       add(new THREE.SphereGeometry(.1, 24, 16), yellow, 0, 0, 0, needle);
+      root.userData.compassNeedle = needle;
     } else if (type === 'poles') {
       // Two separate bar magnets make attraction/repulsion easy to inspect.
       const magnetA = new THREE.Group(); root.add(magnetA);
@@ -261,7 +270,17 @@ if (host && canvas) {
       frame = requestAnimationFrame(animate);
       if (!dragging) { yaw += .0018; placeCamera(); }
       if (root.userData.spinPart) root.userData.spinPart.rotation.y += .012;
-      if (root.userData.magnets) { root.userData.magnets[0].position.x = -0.72 - Math.sin(performance.now() * .0007) * .12; root.userData.magnets[1].position.x = 0.72 + Math.sin(performance.now() * .0007) * .12; }
+      if (root.userData.compassNeedle) root.userData.compassNeedle.rotation.y = Math.sin(performance.now() * .00035) * .12;
+      if (root.userData.leaves) {
+        const spread = .22 + Math.sin(performance.now() * .0012) * .035;
+        root.userData.leaves[0].rotation.z = -spread;
+        root.userData.leaves[1].rotation.z = spread;
+      }
+      if (root.userData.magnets) {
+        const shift = Math.sin(performance.now() * .0007) * .12;
+        root.userData.magnets[0].position.x = -.72 - shift;
+        root.userData.magnets[1].position.x = .72 + shift;
+      }
       renderer.render(scene, camera);
     };
     animate();
